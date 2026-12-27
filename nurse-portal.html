@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silk &amp; Saline — Nurse Portal</title>
+<meta name="description" content="Patient booking, nurse claim flow, visit details, schedules, and an admin dashboard for Silk & Saline mobile IV visits.">
+<link rel="icon" href="assets/yellow-pine-cake.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/silk-saline-monogram-transparent_e3576ea5.png">
+<meta name="theme-color" content="#04180F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="portal">
+
+<header class="portal-header">
+  <div class="container">
+    <a class="brand" href="index.html" aria-label="Silk and Saline home">
+      <img src="assets/yellow-pine-cake.png" alt="">
+      <span class="brand-type">
+        <span class="brand-name">Silk &amp; Saline</span>
+        <span class="brand-sub">Nurse Portal · Demo</span>
+      </span>
+    </a>
+    <a class="btn btn-ghost btn-sm" href="index.html" style="margin-left:auto">← Back to the site</a>
+  </div>
+</header>
+
+<div class="container portal-layout">
+  <nav class="portal-nav" aria-label="Portal sections">
+    <button type="button" data-view="book" aria-current="page">Book a visit</button>
+    <button type="button" data-view="signin">Nurse sign in</button>
+    <button type="button" data-view="open">Open visits</button>
+    <button type="button" data-view="details">Visit details</button>
+    <button type="button" data-view="schedule">My schedule</button>
+    <button type="button" data-view="admin">Admin dashboard</button>
+    <p class="nav-note">Claim flow: one nurse locks an open visit. Patient details stay hidden until the visit is claimed by the signed-in nurse or released by admin.</p>
+  </nav>
+
+  <main>
+    <div class="demo-note" style="margin-bottom:22px">
+      <strong>Demo portal.</strong> Sample visits and fictional patient details are stored in this browser only. No real intake, consent, or health data should be entered here until the portal is connected to a HIPAA-compliant backend and signed business associate agreements.
+      <div style="margin-top:12px"><button class="mini" type="button" id="reset-demo">Reset demo data</button></div>
+    </div>
+
+    <!-- BOOK -->
+    <section class="view active" id="view-book">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Patient booking</p>
+          <h2>Book a visit</h2>
+          <p>Tell us a little about yourself and your preferred timing. You will receive a confirmation and the intake forms you need before we arrive.</p>
+        </div>
+        <span class="tag-pill">Request → confirmation</span>
+      </div>
+
+      <div class="panel">
+        <h3>New visit request</h3>
+        <p class="sub">Fields marked are required. This is a demo form; no data leaves this browser.</p>
+
+        <form id="booking-form" class="form-grid" novalidate>
+          <div class="field">
+            <label for="p-name">Full name</label>
+            <input id="p-name" name="name" autocomplete="name" required placeholder="Jordan Ellis">
+          </div>
+          <div class="field">
+            <label for="p-phone">Phone</label>
+            <input id="p-phone" name="phone" type="tel" autocomplete="tel" required placeholder="713-555-0100">
+          </div>
+          <div class="field">
+            <label for="p-drip">Drip</label>
+            <select id="p-drip" name="drip" required>
+              <option value="The Calm">The Calm — Migraine Drip ($245)</option>
+              <option value="The Desire">The Desire — Libido &amp; Vitality ($265)</option>
+              <option value="The Radiance">The Radiance — Beauty Drip ($255)</option>
+              <option value="The Renewal · NAD+">The Renewal · NAD+ (From $395)</option>
+              <option value="The Afterparty">The Afterparty — Recovery ($235)</option>
+              <option value="The Shield">The Shield — High-C Immunity ($250)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="p-date">Preferred date</label>
+            <input id="p-date" name="date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="p-window">Arrival window</label>
+            <select id="p-window" name="window" required>
+              <option>8:00–9:00 AM</option>
+              <option>9:00–10:00 AM</option>
+              <option>10:00–11:00 AM</option>
+              <option>11:00 AM–12:00 PM</option>
+              <option>1:00–2:00 PM</option>
+              <option>2:00–3:00 PM</option>
+              <option>3:00–4:00 PM</option>
+              <option>4:00–5:00 PM</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="p-zone">Service zone</label>
+            <select id="p-zone" name="zone" required>
+              <option>Zone 1 · Downtown / Midtown</option>
+              <option>Zone 2 · River Oaks / Heights</option>
+              <option>Zone 3 · West / Katy</option>
+              <option>Zone 4 · North / Cy-Fair</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="p-address">Address</label>
+            <input id="p-address" name="address" required placeholder="Street, city, ZIP">
+          </div>
+          <div class="field full">
+            <label for="p-notes">Anything we should know? <span style="text-transform:none;letter-spacing:0;color:var(--sage)">(optional)</span></label>
+            <textarea id="p-notes" name="notes" placeholder="Allergies, medications, previous difficult IVs, or questions for your nurse."></textarea>
+          </div>
+          <div class="field full check">
+            <input type="checkbox" id="p-consent" name="consent" required>
+            <label for="p-consent">I confirm the information above is accurate, and I understand IV therapy is not appropriate for everyone. A clinician will review my intake before treatment.</label>
+          </div>
+          <div class="field full form-actions">
+            <button class="btn" type="submit">Request this visit</button>
+            <span class="hint">You will get a confirmation and intake forms by email.</span>
+          </div>
+        </form>
+
+        <div id="booking-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SIGN IN -->
+    <section class="view" id="view-signin">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Nurse access</p>
+          <h2>Nurse sign in</h2>
+          <p>Sign in to claim open visits, view your schedule, and update visit details. Demo access only.</p>
+        </div>
+        <span class="tag-pill">Demo PIN 1234</span>
+      </div>
+
+      <div class="panel" style="max-width:560px">
+        <h3>Sign in to the nurse portal</h3>
+        <p class="sub">Choose your name and enter the demo PIN.</p>
+
+        <form id="signin-form" class="form-grid" novalidate>
+          <div class="field">
+            <label for="nurse-select">Nurse</label>
+            <select id="nurse-select"></select>
+          </div>
+          <div class="field">
+            <label for="nurse-pin">Demo PIN</label>
+            <input id="nurse-pin" name="pin" type="password" inputmode="numeric" placeholder="1234" autocomplete="off" required>
+          </div>
+          <div class="field full form-actions">
+            <button class="btn" type="submit">Sign in</button>
+            <span class="hint">Use 1234 for any demo nurse.</span>
+          </div>
+        </form>
+
+        <div id="signin-msg" aria-live="polite"></div>
+        <div id="session-card"></div>
+      </div>
+    </section>
+
+    <!-- OPEN VISITS -->
+    <section class="view" id="view-open">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Unclaimed visits</p>
+          <h2>Open visits</h2>
+          <p>Patient details are hidden until a nurse claims the visit. The first nurse to claim it locks to that visit; a second claim is rejected.</p>
+        </div>
+        <span id="open-count" class="tag-pill">0 open</span>
+      </div>
+
+      <div id="open-list" class="visit-grid"></div>
+    </section>
+
+    <!-- VISIT DETAILS -->
+    <section class="view" id="view-details">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Visit record</p>
+          <h2>Visit details</h2>
+          <p>Full intake, consent, exam status, and progress. Patient details appear only when the signed-in nurse is the claimant or the user is admin.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" data-view="open">Back to open visits</button>
+      </div>
+      <div id="details-body"></div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section class="view" id="view-schedule">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Your week</p>
+          <h2>My schedule</h2>
+          <p>Visits claimed by the signed-in nurse. Claim or release a visit from Open visits to update this list.</p>
+        </div>
+        <span id="schedule-who" class="tag-pill">Not signed in</span>
+      </div>
+      <div id="schedule-list"></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="view" id="view-admin">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Operations</p>
+          <h2>Admin dashboard</h2>
+          <p>All bookings, assignment, team status, and a text alert preview. This demo runs entirely in the browser.</p>
+        </div>
+        <span class="tag-pill">Demo</span>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><strong id="stat-open">0</strong><span>Open</span></div>
+        <div class="stat"><strong id="stat-claimed">0</strong><span>Claimed</span></div>
+        <div class="stat"><strong id="stat-progress">0</strong><span>In progress</span></div>
+        <div class="stat"><strong id="stat-completed">0</strong><span>Completed</span></div>
+      </div>
+
+      <div class="panel">
+        <h3>All visits</h3>
+        <p class="sub">Assign an open visit to a nurse, release a claim, or cancel a visit.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Visit</th><th>Patient</th><th>Drip</th><th>Date / window</th><th>Status</th><th>Assignee</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Team</h3>
+        <p class="sub">Nurses on shift for this demo.</p>
+        <div id="team-list" class="team-list"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Text alert preview</h3>
+        <p class="sub">New-visit alerts contain no patient name, phone, address, or clinical details.</p>
+        <div class="alert-preview" id="alert-preview">New visit S-1043 needs a nurse. Open the portal to claim.</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="portal-footer">
+  <div class="container">
+    Silk &amp; Saline · Nurse portal demo · Sample data only · This prototype is not a production medical-records system.
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "ss_nurse_portal_v1";
+  var DEMO_PIN = "1234";
+
+  var DRIPS = [
+    "The Calm",
+    "The Desire",
+    "The Radiance",
+    "The Renewal · NAD+",
+    "The Afterparty",
+    "The Shield"
+  ];
+
+  var WEEKS = [
+    "8:00–9:00 AM",
+    "9:00–10:00 AM",
+    "10:00–11:00 AM",
+    "11:00 AM–12:00 PM",
+    "1:00–2:00 PM",
+    "2:00–3:00 PM",
+    "3:00–4:00 PM",
+    "4:00–5:00 PM"
+  ];
+
+  var ZONES = [
+    "Zone 1 · Downtown / Midtown",
+    "Zone 2 · River Oaks / Heights",
+    "Zone 3 · West / Katy",
+    "Zone 4 · North / Cy-Fair"
+  ];
+
+  function iso(d) {
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function addDays(days) {
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + days);
+    return iso(d);
+  }
+
+  function prettyDate(value) {
+    if (!value) return "—";
+    var d = new Date(value + "T12:00:00");
+    if (isNaN(d.getTime())) return value;
+    return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  }
+
+  function seedVisits() {
+    return [
+      {
+        id: "S-1042",
+        patient: { name: "Jordan Ellis", phone: "713-555-0142", address: "1234 Example St, Houston, TX 77004" },
+        drip: "The Radiance",
+        date: addDays(1),
+        window: "2:00–3:00 PM",
+        zone: ZONES[0],
+        status: "open",
+        claimedBy: null,
+        intake: "First visit. Hydration and skin goals. No known allergies. No prescription medications.",
+        consent: true,
+        gfe: "Due",
+        progress: "pending",
+        notes: "Prefers a quiet room. Requests a pillow."
+      },
+      {
+        id: "S-1043",
+        patient: { name: "Casey Brooks", phone: "713-555-0188", address: "8800 Example Blvd, Houston, TX 77024" },
+        drip: "The Calm",
+        date: addDays(2),
+        window: "10:00–11:00 AM",
+        zone: ZONES[1],
+        status: "open",
+        claimedBy: null,
+        intake: "Tension headache and poor sleep. No chronic conditions listed.",
+        consent: true,
+        gfe: "Due",
+        progress: "pending",
+        notes: "Needs a chair with back support."
+      },
+      {
+        id: "S-1044",
+        patient: { name: "Riley Morgan", phone: "713-555-0171", address: "2400 Example Way, Houston, TX 77098" },
+        drip: "The Renewal · NAD+",
+        date: addDays(3),
+        window: "3:00–4:00 PM",
+        zone: ZONES[2],
+        status: "claimed",
+        claimedBy: "n2",
+        intake: "Energy and focus goals. Prior NAD+ visit in March. No adverse reactions.",
+        consent: true,
+        gfe: "Complete",
+        progress: "pending",
+        notes: "Prefers a late-afternoon window."
+      },
+      {
+        id: "S-1041",
+        patient: { name: "Avery Lin", phone: "713-555-0160", address: "500 Example Lane, Houston, TX 77002" },
+        drip: "The Afterparty",
+        date: addDays(-1),
+        window: "11:00 AM–12:00 PM",
+        zone: ZONES[0],
+        status: "completed",
+        claimedBy: "n1",
+        intake: "Morning after. Hydration and electrolytes. No complications.",
+        consent: true,
+        gfe: "Complete",
+        progress: "completed",
+        notes: "Left with care card. Paid on site."
+      }
+    ];
+  }
+
+  function defaultState() {
+    return {
+      nurses: [
+        { id: "n1", name: "Crystal Gonzalez", role: "Owner / RN" },
+        { id: "n2", name: "Morgan Hale", role: "Nurse RN" },
+        { id: "n3", name: "Ava Ruiz", role: "Nurse RN" }
+      ],
+      visits: seedVisits(),
+      session: null,
+      seq: 1045
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.visits) && Array.isArray(parsed.nurses)) {
+          if (typeof parsed.seq !== "number") parsed.seq = 1045;
+          return parsed;
+        }
+      }
+    } catch (e) { /* fall through to seed */ }
+    var fresh = defaultState();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); } catch (e) {}
+    return fresh;
+  }
+
+  var state = loadState();
+  var selectedVisitId = null;
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function getVisit(id) {
+    for (var i = 0; i < state.visits.length; i++) {
+      if (state.visits[i].id === id) return state.visits[i];
+    }
+    return null;
+  }
+
+  function currentNurse() {
+    if (!state.session) return null;
+    for (var i = 0; i < state.nurses.length; i++) {
+      if (state.nurses[i].id === state.session) return state.nurses[i];
+    }
+    return null;
+  }
+
+  function isAdmin() {
+    var n = currentNurse();
+    return !!n && n.role === "Owner / RN";
+  }
+
+  function canSeePatient(visit) {
+    if (!visit) return false;
+    if (isAdmin()) return true;
+    var n = currentNurse();
+    return !!n && visit.claimedBy === n.id;
+  }
+
+  function toast(message) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("show"); }, 4200);
+  }
+
+  function statusPill(status) {
+    var label = status === "in-progress" ? "In progress" : status === "completed" ? "Completed" : status === "cancelled" ? "Cancelled" : status === "claimed" ? "Claimed" : "Open";
+    return '<span class="tag-pill ' + (status === "open" ? "open" : status === "completed" ? "completed" : "claimed") + '">' + label + "</span>";
+  }
+
+  function initials(name) {
+    return name.split(" ").map(function (part) { return part.charAt(0); }).join("").slice(0, 2).toUpperCase();
+  }
+
+  // Demo content is still rendered as HTML, so escape every value from the form/store.
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function populateNurses() {
+    var select = document.getElementById("nurse-select");
+    if (!select) return;
+    select.innerHTML = state.nurses.map(function (n) {
+      return '<option value="' + n.id + '">' + n.name + " — " + n.role + "</option>";
+    }).join("");
+  }
+
+  function renderOpen() {
+    var list = document.getElementById("open-list");
+    var count = document.getElementById("open-count");
+    if (!list) return;
+
+    var open = state.visits.filter(function (v) { return v.status === "open"; });
+    if (count) count.textContent = open.length + " open";
+
+    if (!open.length) {
+      list.innerHTML = '<div class="panel" style="grid-column:1/-1"><h3>No open visits</h3><p class="sub">New patient requests will appear here as unassigned visits.</p></div>';
+      return;
+    }
+
+    list.innerHTML = open.map(function (v) {
+      var nurse = currentNurse();
+      var claimAction = nurse
+        ? '<button class="mini primary" type="button" data-claim="' + v.id + '">Claim visit</button>'
+        : '<button class="mini primary" type="button" data-goto-signin>Sign in to claim</button>';
+      return '' +
+        '<article class="visit-card">' +
+          '<div class="top">' +
+            '<div><span class="num" style="font-size:.68rem;letter-spacing:.2em;color:var(--gold)">' + esc(v.id) + '</span>' +
+            '<h4>' + esc(v.drip) + '</h4>' +
+            '<div class="meta">' + prettyDate(v.date) + ' · ' + esc(v.window) + '</div></div>' +
+            statusPill(v.status) +
+          '</div>' +
+          '<div class="anon">' +
+            '<strong>Unassigned visit.</strong> Patient name, phone, address, and intake details are hidden until this visit is claimed.<br>' +
+            'Zone: ' + v.zone + ' · 30-minute arrival window.' +
+          '</div>' +
+          '<div class="actions">' +
+            claimAction +
+            '<button class="mini" type="button" data-view-details="' + v.id + '">View details</button>' +
+          '</div>' +
+        '</article>';
+    }).join("");
+  }
+
+  function renderDetails() {
+    var body = document.getElementById("details-body");
+    if (!body) return;
+    var visit = getVisit(selectedVisitId);
+    if (!visit) {
+      body = document.getElementById("details-body");
+      body.innerHTML = '<div class="panel"><h3>No visit selected</h3><p class="sub">Choose a visit from Open visits or My schedule to see its record.</p></div>';
+      return;
+    }
+
+    var showPatient = canSeePatient(visit);
+    var nurse = currentNurse();
+    var isClaimant = !!nurse && visit.claimedBy === nurse.id;
+
+    var html = '<div class="panel">';
+    html += '<div class="top" style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap">';
+    html += '<div><span class="num" style="font-size:.68rem;letter-spacing:.2em;color:var(--gold)">' + esc(visit.id) + '</span>';
+    html += '<h3 style="margin-top:6px">' + esc(visit.drip) + '</h3>';
+    html += '<div class="meta">' + prettyDate(visit.date) + ' · ' + esc(visit.window) + ' · ' + esc(visit.zone) + '</div></div>';
+    html += statusPill(visit.status) + '</div>';
+    html += '</div>';
+
+    if (showPatient) {
+      html += '<div class="detail-list">';
+      html += '<div><dt>Patient</dt><dd>' + esc(visit.patient.name) + '</dd></div>';
+      html += '<div><dt>Phone</dt><dd><a href="tel:' + esc(visit.patient.phone.replace(/[^\d+]/g, "")) + '">' + esc(visit.patient.phone) + '</a></dd></div>';
+      html += '<div><dt>Address</dt><dd>' + esc(visit.patient.address) + '</dd></div>';
+      html += '<div><dt>Intake</dt><dd>' + esc(visit.intake || "—") + '</dd></div>';
+      html += '<div><dt>Consent</dt><dd>' + (visit.consent ? "Signed on file" : "Not signed") + '</dd></div>';
+      html += '<div><dt>Good faith exam</dt><dd>' + esc(visit.gfe) + '</dd></div>';
+      html += '<div><dt>Notes</dt><dd>' + esc(visit.notes || "—") + '</dd></div>';
+      html += '</div>';
+    } else {
+      html += '<div class="alert">Patient details are hidden. ' + (isClaimant ? 'You are not the assigned nurse for this visit.' : 'Sign in as the assigned nurse, or ask admin to release this visit.') + '</div>';
+      html += '<p class="sub" style="margin-top:16px">Visit ID: ' + visit.id + ' · Drip: ' + visit.drip + ' · ' + prettyDate(visit.date) + ' · ' + visit.window + '</p>';
+    }
+
+    if (isClaimant || isAdmin()) {
+      html += '<div class="panel" style="margin-top:22px;background:rgba(6,26,16,.6)">';
+      html += '<h3>Progress</h3><p class="sub">Update the visit as it moves through the appointment.</p>';
+      html += '<div class="progress">';
+      if (visit.progress !== "started") {
+        html += '<button class="mini primary" type="button" data-progress="started">Start IV / check in</button>';
+      }
+      if (visit.progress !== "completed" && visit.status !== "cancelled") {
+        html += '<button class="mini" type="button" data-progress="completed">Complete visit</button>';
+      }
+      if (visit.status !== "cancelled") {
+        html += '<button class="mini danger" type="button" data-cancel="1">Cancel visit</button>';
+      }
+      html += '</div></div>';
+    }
+
+    html += '<div class="form-actions" style="margin-top:22px">';
+    html += '<button class="btn btn-ghost btn-sm" type="button" data-view="open">Back to open visits</button>';
+    if (isAdmin()) {
+      html += '<button class="mini" type="button" data-release="' + visit.id + '">Release to open</button>';
+    }
+    html += '</div>';
+    body.innerHTML = html;
+  }
+
+  function renderSchedule() {
+    var list = document.getElementById("schedule-list");
+    var who = document.getElementById("schedule-who");
+    if (!list) return;
+    var nurse = currentNurse();
+    if (who) who.textContent = nurse ? nurse.name : "Not signed in";
+
+    if (!nurse) {
+      list.innerHTML = '<div class="panel"><h3>Sign in to view your schedule</h3><p class="sub">Choose a nurse and enter the demo PIN to see assigned visits.</p></div>';
+      return;
+    }
+
+    var mine = state.visits.filter(function (v) {
+      return v.claimedBy === nurse.id && v.status !== "cancelled";
+    }).sort(function (a, b) {
+      return a.date.localeCompare(b.date) || a.window.localeCompare(b.window);
+    });
+
+    if (!mine.length) {
+      list.innerHTML = '<div class="panel"><h3>No visits assigned</h3><p class="sub">Claim an open visit, or ask admin to assign one.</p></div>';
+      return;
+    }
+
+    list.innerHTML = mine.map(function (v) {
+      return '<div class="panel" style="display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap">' +
+        '<div><div class="meta">' + prettyDate(v.date) + ' · ' + esc(v.window) + '</div>' +
+        '<h3 style="margin:6px 0 0">' + esc(v.drip) + '</h3>' +
+        '<div class="meta">Visit ' + esc(v.id) + ' · ' + esc(v.zone) + '</div></div>' +
+        '<div class="row-actions">' +
+          statusPill(v.status) +
+          '<button class="mini" type="button" data-view-details="' + esc(v.id) + '">Open record</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderAdmin() {
+    var open = state.visits.filter(function (v) { return v.status === "open"; }).length;
+    var claimed = state.visits.filter(function (v) { return v.status === "claimed"; }).length;
+    var progress = state.visits.filter(function (v) { return v.status === "in-progress"; }).length;
+    var completed = state.visits.filter(function (v) { return v.status === "completed"; }).length;
+
+    document.getElementById("stat-open").textContent = open;
+    document.getElementById("stat-claimed").textContent = claimed;
+    document.getElementById("stat-progress").textContent = progress;
+    document.getElementById("stat-completed").textContent = completed;
+
+    var tbody = document.getElementById("admin-table");
+    tbody.innerHTML = state.visits.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).map(function (v) {
+      var options = state.nurses.map(function (n) {
+        return '<option value="' + n.id + '"' + (v.claimedBy === n.id ? " selected" : "") + ">" + n.name + "</option>";
+      }).join("");
+
+      var actions = '';
+      if (v.status === "open") {
+        actions = '<button class="mini primary" type="button" data-cancel="' + v.id + '">Cancel</button>';
+      } else {
+        actions = '<button class="mini" type="button" data-release="' + v.id + '">Release</button>' +
+                  '<button class="mini danger" type="button" data-cancel="' + v.id + '">Cancel</button>';
+      }
+
+      return '<tr>' +
+        '<td><strong>' + esc(v.id) + '</strong></td>' +
+        '<td>' + (canSeePatient(v) ? esc(v.patient.name) : "Hidden") + '</td>' +
+        '<td>' + esc(v.drip) + '</td>' +
+        '<td>' + prettyDate(v.date) + '<br><span class="meta">' + esc(v.window) + '</span></td>' +
+        '<td>' + statusPill(v.status) + '</td>' +
+        '<td><select class="mini" style="padding:7px 10px" data-assign="' + v.id + '">' +
+          '<option value="">Unassigned</option>' + options +
+        '</select></td>' +
+        '<td class="row-actions">' + actions + '</td>' +
+      '</tr>';
+    }).join("");
+
+    document.getElementById("team-list").innerHTML = state.nurses.map(function (n) {
+      var count = state.visits.filter(function (v) { return v.claimedBy === n.id && v.status !== "cancelled"; }).length;
+      return '<div class="team-row"><div><div class="who">' + n.name + '</div><div class="role">' + n.role + ' · ' + count + ' active visit' + (count === 1 ? "" : "s") + '</div></div>' +
+        '<span class="tag-pill">' + (n.id === "n1" ? "Owner" : "Active") + '</span></div>';
+    }).join("");
+  }
+
+  function renderAll() {
+    renderOpen();
+    renderDetails();
+    renderSchedule();
+    renderAdmin();
+    syncAdminVisibility();
+  }
+
+  function syncAdminVisibility() {
+    var btn = document.querySelector('.portal-nav button[data-view="admin"]');
+    if (!btn) return;
+    var nurse = currentNurse();
+    btn.style.display = (nurse && nurse.role === "Owner / RN") ? "" : "none";
+  }
+
+  function navigate(view) {
+    document.querySelectorAll(".view").forEach(function (el) { el.classList.remove("active"); });
+    var target = document.getElementById("view-" + view);
+    if (target) target.classList.add("active");
+    document.querySelectorAll(".portal-nav button").forEach(function (btn) {
+      if (btn.getAttribute("data-view") === view) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (view === "details" && !selectedVisitId) {
+      var firstOpen = state.visits.filter(function (v) { return v.status === "open"; })[0];
+      if (firstOpen) selectedVisitId = firstOpen.id;
+    }
+    renderAll();
+  }
+
+  function claim(id) {
+    var nurse = currentNurse();
+    if (!nurse) { toast("Sign in as a nurse first."); navigate("signin"); return; }
+    var visit = getVisit(id);
+    if (!visit) return;
+    if (visit.status === "open") {
+      visit.status = "claimed";
+      visit.claimedBy = nurse.id;
+      save();
+      renderAll();
+      toast("Visit " + visit.id + " claimed by " + nurse.name + ".");
+    } else if (visit.status === "claimed" && visit.claimedBy === nurse.id) {
+      toast("You already hold this visit.");
+    } else {
+      toast("Already claimed by another nurse. This visit is locked.");
+    }
+  }
+
+  function release(id) {
+    var visit = getVisit(id);
+    if (!visit) return;
+    if (!isAdmin()) { toast("Only an admin can release a visit."); return; }
+    visit.status = "open";
+    visit.claimedBy = null;
+    visit.progress = "pending";
+    save();
+    renderAll();
+    toast("Visit " + visit.id + " released to open.");
+  }
+
+  function assign(id, nurseId) {
+    var visit = getVisit(id);
+    if (!visit || !nurseId) return;
+    if (!isAdmin()) { toast("Only an admin can assign visits."); return; }
+    visit.claimedBy = nurseId;
+    if (visit.status === "open") visit.status = "claimed";
+    save();
+    renderAll();
+    toast("Visit " + visit.id + " assigned.");
+  }
+
+  function cancel(id) {
+    var visit = getVisit(id);
+    if (!visit) return;
+    if (!isAdmin()) { toast("Only an admin can cancel a visit."); return; }
+    visit.status = "cancelled";
+    visit.claimedBy = null;
+    visit.progress = "pending";
+    save();
+    renderAll();
+    toast("Visit " + visit.id + " cancelled.");
+  }
+
+  function setProgress(id, value) {
+    var visit = getVisit(id);
+    if (!visit) return;
+    var nurse = currentNurse();
+    if (!isAdmin() && !(nurse && visit.claimedBy === nurse.id)) {
+      toast("You can only update your own visits.");
+      return;
+    }
+    visit.progress = value;
+    if (value === "started" && visit.status === "claimed") visit.status = "in-progress";
+    if (value === "completed") { visit.status = "completed"; visit.progress = "completed"; }
+    save();
+    renderAll();
+    toast(value === "completed" ? "Visit marked complete." : "Visit started.");
+  }
+
+  document.addEventListener("click", function (e) {
+    var claimBtn = e.target.closest("[data-claim]");
+    if (claimBtn) { claim(claimBtn.getAttribute("data-claim")); return; }
+
+    var detailsBtn = e.target.closest("[data-view-details]");
+    if (detailsBtn) {
+      selectedVisitId = detailsBtn.getAttribute("data-view-details");
+      navigate("details");
+      return;
+    }
+
+    var releaseBtn = e.target.closest("[data-release]");
+    if (releaseBtn) { release(releaseBtn.getAttribute("data-release")); return; }
+
+    var cancelBtn = e.target.closest("[data-cancel]");
+    if (cancelBtn) { cancel(cancelBtn.getAttribute("data-cancel")); return; }
+
+    var progressBtn = e.target.closest("[data-progress]");
+    if (progressBtn) { setProgress(selectedVisitId, progressBtn.getAttribute("data-progress")); return; }
+
+    var gotoSignin = e.target.closest("[data-goto-signin]");
+    if (gotoSignin) { navigate("signin"); return; }
+
+    var navBtn = e.target.closest("[data-view]");
+    if (navBtn && navBtn.tagName === "BUTTON") {
+      navigate(navBtn.getAttribute("data-view"));
+      return;
+    }
+
+    var backBtn = e.target.closest('[data-view]');
+    if (backBtn && backBtn.tagName === "BUTTON") {
+      navigate(backBtn.getAttribute("data-view"));
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    var assignSel = e.target.closest("[data-assign]");
+    if (!assignSel) return;
+    var id = assignSel.getAttribute("data-assign");
+    if (assignSel.value === "") release(id);
+    else assign(id, assignSel.value);
+  });
+
+  document.getElementById("booking-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var form = e.currentTarget;
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    var date = document.getElementById("p-date").value;
+    if (!date || date < iso(new Date())) {
+      toast("Please choose a date today or in the future.");
+      return;
+    }
+
+    var visit = {
+      id: "S-" + state.seq,
+      patient: {
+        name: document.getElementById("p-name").value.trim(),
+        phone: document.getElementById("p-phone").value.trim(),
+        address: document.getElementById("p-address").value.trim()
+      },
+      drip: document.getElementById("p-drip").value,
+      date: date,
+      window: document.getElementById("p-window").value,
+      zone: document.getElementById("p-zone").value,
+      status: "open",
+      claimedBy: null,
+      intake: document.getElementById("p-notes").value.trim() || "No intake notes provided.",
+      consent: document.getElementById("p-consent").checked,
+      gfe: "Due",
+      progress: "pending",
+      notes: document.getElementById("p-notes").value.trim()
+    };
+
+    state.seq += 1;
+    state.visits.push(visit);
+    save();
+
+    var result = document.getElementById("booking-result");
+    result.innerHTML = '<div class="alert" role="status"><strong>Request received: ' + visit.id + '.</strong> We have your ' + visit.drip + ' request for ' + prettyDate(visit.date) + ' · ' + visit.window + '. You will receive a confirmation and intake forms by email. This is a demo — no confirmation was sent.</div>';
+    form.reset();
+    toast("Visit request created: " + visit.id);
+    renderAll();
+  });
+
+  document.getElementById("signin-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nurseId = document.getElementById("nurse-select").value;
+    var pin = document.getElementById("nurse-pin").value;
+    var msg = document.getElementById("signin-msg");
+    if (pin !== DEMO_PIN) {
+      msg.innerHTML = '<div class="alert error">Incorrect demo PIN. Use 1234.</div>';
+      return;
+    }
+    state.session = nurseId;
+    save();
+    msg.innerHTML = "";
+    var nurse = currentNurse();
+    document.getElementById("session-card").innerHTML = '<div class="alert"><strong>Signed in as ' + nurse.name + '.</strong> Use Open visits to claim an unassigned visit, or My schedule to review your week.</div>';
+    toast("Signed in as " + nurse.name + ".");
+    renderAll();
+  });
+
+  document.getElementById("p-date").min = iso(new Date());
+
+  document.getElementById("reset-demo").addEventListener("click", function () {
+    localStorage.removeItem(STORAGE_KEY);
+    window.location.href = window.location.pathname + window.location.search;
+  });
+
+  document.querySelectorAll(".portal-nav button").forEach(function (btn) {
+    btn.addEventListener("click", function () { navigate(btn.getAttribute("data-view")); });
+  });
+
+  // Back/forward view buttons with data-view are handled above; ensure nav buttons don't double-fire.
+  populateNurses();
+
+  var initial = (location.hash || "").replace("#", "");
+  if (["book", "signin", "open", "details", "schedule", "admin"].indexOf(initial) !== -1) {
+    navigate(initial);
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
